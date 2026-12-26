@@ -1,0 +1,262 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#050505">
+  <meta name="color-scheme" content="dark">
+  <title>2027，第一束光已升空｜零点发射场</title>
+  <meta name="description" content="把 2026 的最后一秒，打成 2027 的第一束光。一个实时粒子烟花跨年互动页：点一下夜空，自己放一发。">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="2027，第一束光已升空｜零点发射场">
+  <meta property="og:description" content="点一下夜空，自己放一发。">
+  <meta property="og:image" content="assets/share-cover.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%23070707'/%3E%3Cpath d='M32 8v48M8 32h48' stroke='%23ff5a2b' stroke-width='3'/%3E%3Ccircle cx='32' cy='32' r='17' fill='none' stroke='%23f4efe4' stroke-width='2'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body data-show="idle" data-phase="idle" data-palette="signal">
+  <canvas id="sky" aria-hidden="true"></canvas>
+  <div class="grain" aria-hidden="true"></div>
+  <div class="frame" aria-hidden="true"></div>
+
+  <header class="topbar">
+    <div class="brand" aria-label="零点发射场 2027">
+      <svg class="brand__mark" viewBox="0 0 24 24" aria-hidden="true">
+        <circle cx="12" cy="12" r="8.8" fill="none" stroke="currentColor" stroke-width=".8"/>
+        <path d="M12 1.5v21M1.5 12h21" fill="none" stroke="currentColor" stroke-width="1.1"/>
+        <path d="M5.3 5.3l13.4 13.4M18.7 5.3L5.3 18.7" fill="none" stroke="currentColor" stroke-width=".55" opacity=".55"/>
+      </svg>
+      <span class="brand__text"><strong>ZERO HOUR</strong><span>/ 2027</span></span>
+    </div>
+    <div class="topbar__actions">
+      <button class="chip chip--sound" id="soundToggle" type="button" aria-pressed="false" aria-label="开启声音">
+        <span class="chip__dot" aria-hidden="true"></span>
+        <span class="chip__code">SND</span>
+        <strong id="soundLabel">OFF</strong>
+      </button>
+      <button class="chip chip--share" id="shareOpen" type="button" aria-haspopup="dialog">
+        <span class="chip__code">TRANSMIT</span>
+        <span class="chip__zh">分享</span>
+        <svg viewBox="0 0 14 14" aria-hidden="true"><path d="M3 11L11 3M5 3h6v6" fill="none" stroke="currentColor" stroke-width="1.2"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <div class="rail rail--left" aria-hidden="true">
+    <span>N 39.9042° <i>/</i> E 116.4074°</span>
+    <span>BEIJING <i>·</i> UTC+8</span>
+  </div>
+  <div class="rail rail--right" aria-hidden="true">
+    <span>REAL-TIME SIMULATION</span>
+    <span>NOT A VIDEO <i>/</i> NOT A GIF</span>
+  </div>
+
+  <div class="seal" aria-hidden="true">
+    <span class="seal__cube">柒</span>
+    <span class="seal__words">零点发射场</span>
+  </div>
+
+  <main class="hero">
+    <div class="hero__copy" id="heroCopy">
+      <p class="kicker"><span class="kicker__mark"></span> TRANSMISSION 001 <span class="kicker__sep">/</span> 跨年特别发射</p>
+      <div class="year-lockup" aria-hidden="true">
+        <span class="year-lockup__outline">2027</span>
+        <span class="year-lockup__side"><i>Y—27</i><i>ALT 0000</i></span>
+      </div>
+      <h1 class="hero__title">把最后一秒<br><span>打成第一束光</span></h1>
+      <p class="hero__lede">这里没有录播。<br>每一粒火星，都从你按下引信的那一刻开始燃烧。</p>
+      <div class="hero__specs" aria-hidden="true">
+        <span><i></i>REAL-TIME GRAVITY</span>
+        <span><i></i>WEB AUDIO SYNTHESIS</span>
+        <span><i></i>NO VIDEO / NO GIF</span>
+      </div>
+    </div>
+
+    <div class="arrival" id="arrival" aria-live="polite">
+      <p class="kicker"><span class="kicker__mark"></span> TRANSMISSION COMPLETE <span class="kicker__sep">/</span> 2027</p>
+      <p class="arrival__year" aria-hidden="true">2027</p>
+      <h2 class="arrival__title">已抵达<span>。</span></h2>
+      <p class="arrival__lede">第一束光已经升空。<br>接下来的三百六十五天，轮到你发光。</p>
+      <p class="arrival__meta" id="arrivalMeta">LAUNCH SEQUENCE 001 <i>/</i> SIMULATED FIREWORKS</p>
+    </div>
+  </main>
+
+  <footer class="console" aria-label="点火控制台">
+    <div class="console__telemetry">
+      <div class="telemetry__clock">
+        <span id="countdownLabel">T-MINUS</span>
+        <strong id="countdown">--D --:--:--</strong>
+      </div>
+      <div class="telemetry__status">
+        <i class="status-dot" aria-hidden="true"></i>
+        <span id="liveStatus">STANDBY / 待命</span>
+      </div>
+      <div class="telemetry__numbers" aria-hidden="true">
+        <span>WIND <b id="windTelemetry">+0.06</b></span>
+        <span>EMBERS <b id="embersTelemetry">0000</b></span>
+        <span>FPS <b id="fpsTelemetry">60</b></span>
+      </div>
+    </div>
+
+    <div class="console__center">
+      <button class="ignite" id="ignite" type="button" aria-label="点火。按住蓄力，松手发射；也可以直接点击夜空。">
+        <span class="ignite__orbit" aria-hidden="true"></span>
+        <span class="ignite__ring" aria-hidden="true"></span>
+        <span class="ignite__core">
+          <span class="ignite__zh" id="igniteLabel">点火</span>
+          <span class="ignite__en" id="igniteSub">IGNITE</span>
+        </span>
+      </button>
+      <p class="ignite-hint" id="igniteHint">按住蓄力 · 松手升空 <span>— 也可直接点夜空</span></p>
+    </div>
+
+    <div class="console__foot">
+      <span>HOLD TO CHARGE <i></i> RELEASE TO FIRE</span>
+      <button class="console__deck" id="deckOpen" type="button" aria-haspopup="dialog">弹道台 <span>DECK ↗</span></button>
+      <span>SIMULATED FIREWORKS <i></i> NO. 001</span>
+    </div>
+  </footer>
+
+  <div class="reticle" id="reticle" aria-hidden="true">
+    <span class="reticle__ring"></span>
+    <span class="reticle__cross"></span>
+    <span class="reticle__label" id="reticleLabel">TGT +0.00 / CHG 00%</span>
+  </div>
+
+  <dialog class="panel panel--deck" id="deckDialog" aria-labelledby="deckTitle">
+    <div class="panel__head">
+      <div>
+        <p class="panel__eyebrow">LAB / LIVE PARAMETERS</p>
+        <h2 class="panel__title" id="deckTitle">弹道台</h2>
+      </div>
+      <button class="iconbtn" type="button" data-close aria-label="关闭弹道台">✕</button>
+    </div>
+    <p class="panel__desc">重力、风、时间与光晕实时作用于燃烧中的火星；色谱和粒子负荷从下一发起生效。改完，再放一发。</p>
+
+    <div class="deck__readouts" aria-hidden="true">
+      <div><span>FPS</span><b id="deckFps">60</b></div>
+      <div><span>PARTICLES</span><b id="deckParticles">0</b></div>
+      <div><span>SHELLS</span><b id="deckShells">0</b></div>
+    </div>
+
+    <div class="deck__sliders">
+      <label class="range">
+        <span class="range__top"><span>重力 <em>GRAVITY</em></span><output id="gravityOut">0.14</output></span>
+        <input id="gravity" type="range" min="0.04" max="0.30" step="0.01" value="0.14" aria-label="重力">
+        <span class="range__scale" aria-hidden="true"><i>0.04</i><i>0.30</i></span>
+      </label>
+      <label class="range">
+        <span class="range__top"><span>风切变 <em>WIND</em></span><output id="windOut">+0.06</output></span>
+        <input id="wind" type="range" min="-0.30" max="0.30" step="0.01" value="0.06" aria-label="风切变">
+        <span class="range__scale" aria-hidden="true"><i>−0.30</i><i>+0.30</i></span>
+      </label>
+      <label class="range">
+        <span class="range__top"><span>时间流速 <em>TIME SCALE</em></span><output id="timescaleOut">1.00×</output></span>
+        <input id="timescale" type="range" min="0.25" max="1.25" step="0.05" value="1" aria-label="时间流速">
+        <span class="range__scale" aria-hidden="true"><i>0.25×</i><i>1.25×</i></span>
+      </label>
+      <label class="range">
+        <span class="range__top"><span>粒子负荷 <em>LOAD</em></span><output id="loadOut">100%</output></span>
+        <input id="load" type="range" min="0.45" max="1.50" step="0.05" value="1" aria-label="粒子负荷">
+        <span class="range__scale" aria-hidden="true"><i>45%</i><i>150%</i></span>
+      </label>
+      <label class="range">
+        <span class="range__top"><span>光晕 <em>GLOW</em></span><output id="glowOut">1.00×</output></span>
+        <input id="glow" type="range" min="0.30" max="1.60" step="0.05" value="1" aria-label="光晕强度">
+        <span class="range__scale" aria-hidden="true"><i>0.30×</i><i>1.60×</i></span>
+      </label>
+    </div>
+
+    <div class="deck__palettes">
+      <div class="deck__label">色谱 <em>EMISSION</em></div>
+      <div class="swatches" role="group" aria-label="选择焰色">
+        <button class="swatch is-active" type="button" data-palette="signal" aria-pressed="true">
+          <span class="swatch__bars" style="--a:#ff5a2b;--b:#ffc678;--c:#f5eedf" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span>01 烽火 <em>SIGNAL</em></span>
+        </button>
+        <button class="swatch" type="button" data-palette="aurora" aria-pressed="false">
+          <span class="swatch__bars" style="--a:#65e9ff;--b:#b9ff65;--c:#e9f7ff" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span>02 极光 <em>AURORA</em></span>
+        </button>
+        <button class="swatch" type="button" data-palette="cinnabar" aria-pressed="false">
+          <span class="swatch__bars" style="--a:#ff392b;--b:#ffa18a;--c:#ffe4c4" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span>03 朱砂 <em>CINNABAR</em></span>
+        </button>
+      </div>
+    </div>
+
+    <div class="deck__actions">
+      <button class="btn btn--solid" id="replayBtn" type="button">重播主秀 <span aria-hidden="true">↻</span></button>
+      <button class="btn" id="clearBtn" type="button">清空天空</button>
+    </div>
+    <p class="panel__note">声音由 Web Audio 实时合成；粒子、弹道与字形锁定全部在本机实时计算。本页不发网络请求。</p>
+  </dialog>
+
+  <dialog class="panel panel--share" id="shareDialog" aria-labelledby="shareTitle">
+    <div class="panel__head">
+      <div>
+        <p class="panel__eyebrow">TRANSMIT / 001</p>
+        <h2 class="panel__title" id="shareTitle">把这束光发出去</h2>
+      </div>
+      <button class="iconbtn" type="button" data-close aria-label="关闭分享面板">✕</button>
+    </div>
+
+    <div class="share__grid">
+      <div class="share__main">
+        <div class="share__preview">
+          <div class="share__thumb">
+            <img id="shareThumb" alt="分享缩略图" hidden>
+            <div class="share__thumbfallback" id="shareThumbFallback" aria-hidden="true">2027</div>
+          </div>
+          <div class="share__previewcopy">
+            <p class="share__cardtitle">2027，第一束光已升空</p>
+            <p class="share__carddesc">零点发射场 · 点一下夜空，自己放一发。</p>
+            <p class="share__cardmeta">ZERO HOUR / 2027 — TRANSMISSION 001</p>
+          </div>
+        </div>
+
+        <div class="share__steps">
+          <p class="panel__eyebrow">在微信里分享</p>
+          <ol>
+            <li><span>01</span>点右上角 <b>···</b>，发送给朋友或朋友圈。</li>
+            <li><span>02</span>对方点开后，也能按住引信，自己放一发。</li>
+          </ol>
+          <p class="share__notice">样板版不连接公众号。自定义分享卡片需正式上线后配置公众号与 JS-SDK，当前展示为分享文案预览。</p>
+        </div>
+      </div>
+
+      <div class="share__poster">
+        <div class="poster-box">
+          <img id="posterPreview" alt="发射海报预览" hidden>
+          <div class="poster-empty" id="posterEmpty">
+            <span aria-hidden="true">2027</span>
+            <p>先点一发<br>再把这一帧带走</p>
+          </div>
+        </div>
+        <div class="share__actions">
+          <button class="btn btn--solid" id="posterGenerate" type="button" disabled>生成发射海报</button>
+          <a class="btn" id="posterDownload" href="#" download="zero-hour-2027-poster.jpg" hidden>保存海报</a>
+          <button class="btn" id="copyLink" type="button">复制链接</button>
+          <button class="btn btn--text" id="copyCaption" type="button">复制分享文案</button>
+        </div>
+        <p class="panel__note" id="posterHint">完成一次点火后，这里会生成你的发射海报。微信内请长按海报保存。</p>
+      </div>
+    </div>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <noscript>
+    <div class="noscript">
+      <p>ZERO HOUR / 2027</p>
+      <h1>把最后一秒，打成第一束光。</h1>
+      <p>这个页面需要 JavaScript 才能点燃烟花。请在浏览器设置中启用后重新打开。</p>
+    </div>
+  </noscript>
+
+  <script src="engine.js" defer></script>
+  <script src="audio.js" defer></script>
+  <script src="app.js" defer></script>
+</body>
+</html>
